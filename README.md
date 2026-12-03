@@ -6,6 +6,8 @@ Bağımlılıkla mücadele farkındalık temalı, Vite + React + TypeScript aray
 
 [Mobil ekran görüntüsü](docs/mobile.png)
 
+Tüm sayfalarda sağ altta sabit sohbet simgesi bulunur. Simge, kaydırma sırasında ekranda kalır ve kaynaklı bilgi asistanını küçük bir panelde açar. Panel kapatılıp yeniden açıldığında ve sayfalar arasında gezinirken konuşma korunur; sayfa yenilendiğinde sıfırlanır. Escape tuşu veya kapatma düğmesiyle panel kapatılabilir.
+
 ## Çalıştırma
 
 Node.js **24 veya üzeri** gerekir (yerleşik `node:sqlite` kullanılır).

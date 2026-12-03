@@ -1,4 +1,12 @@
-import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
+import {
+  StrictMode,
+  Suspense,
+  lazy,
+  useEffect,
+  useState,
+  useRef,
+  useId,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -188,6 +196,7 @@ function App() {
           </span>
         </div>
       </footer>
+      <FloatingChat />
     </>
   );
 }
@@ -705,7 +714,61 @@ function Game({ data }: { data: Content }) {
     </div>
   );
 }
-function Chat() {
+function FloatingChat() {
+  const [open, setOpen] = useState(false);
+  const [started, setStarted] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const close = () => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+  useEffect(() => {
+    if (open) panel.current?.querySelector<HTMLInputElement>("input")?.focus();
+  }, [open]);
+  return (
+    <div className="floating-chat">
+      <section
+        ref={panel}
+        id="floating-chat-panel"
+        className="floating-panel"
+        hidden={!open}
+        role="dialog"
+        aria-label="Birlikte bilgi asistanı"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation();
+            close();
+          }
+        }}
+      >
+        {started && <Chat compact onClose={close} />}
+      </section>
+      <button
+        ref={trigger}
+        className="chat-launcher"
+        aria-label={open ? "Sohbeti kapat" : "Sohbeti aç"}
+        aria-expanded={open}
+        aria-controls="floating-chat-panel"
+        onClick={() => {
+          if (open) close();
+          else {
+            setStarted(true);
+            setOpen(true);
+          }
+        }}
+      >
+        {open ? <X size={25} /> : <MessageCircle size={27} />}
+      </button>
+    </div>
+  );
+}
+function Chat({
+  compact = false,
+  onClose,
+}: { compact?: boolean; onClose?: () => void } = {}) {
+  const inputId = useId();
+  const log = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<
       { role: string; text: string; source?: Source | null }[]
     >([
@@ -717,6 +780,9 @@ function Chat() {
     [input, setInput] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [messages, busy]);
   async function send(message = input) {
     if (busy || message.trim().length < 2) return;
     setError("");
@@ -740,12 +806,14 @@ function Chat() {
     }
   }
   return (
-    <div className="page narrow">
-      <Heading
-        label="KAYNAKLI BİLGİ ASİSTANI"
-        title="Konuşarak başlayalım."
-        text="Sağlık Bakanlığı kaynaklarına öncelik veren, sınırlı bir bilgi rehberi."
-      />
+    <div className={compact ? "chat-compact" : "page narrow"}>
+      {!compact && (
+        <Heading
+          label="KAYNAKLI BİLGİ ASİSTANI"
+          title="Konuşarak başlayalım."
+          text="Sağlık Bakanlığı kaynaklarına öncelik veren, sınırlı bir bilgi rehberi."
+        />
+      )}
       <div className="note">
         Bu asistan, hazırlanmış kaynak metinlerinde anahtar sözcüklerle
         eşleştirme yapar; üretken yapay zekâ kullanmaz. Tanı veya ilaç önerisi
@@ -761,8 +829,17 @@ function Chat() {
             <strong>Birlikte bilgi asistanı</strong>
             <small>Doğrulanmış içerik koleksiyonu</small>
           </div>
+          {compact && (
+            <button
+              className="chat-close"
+              onClick={onClose}
+              aria-label="Sohbet panelini kapat"
+            >
+              <X size={20} />
+            </button>
+          )}
         </div>
-        <div className="messages" role="log" aria-live="polite">
+        <div ref={log} className="messages" role="log" aria-live="polite">
           {messages.map((m, i) => (
             <div className={`message ${m.role}`} key={i}>
               <span>{m.role === "user" ? "Sen" : "Bilgi asistanı"}</span>
@@ -790,11 +867,11 @@ function Chat() {
             void send();
           }}
         >
-          <label className="sr-only" htmlFor="chat-input">
+          <label className="sr-only" htmlFor={inputId}>
             Sorunu yaz
           </label>
           <input
-            id="chat-input"
+            id={inputId}
             value={input}
             minLength={2}
             maxLength={600}

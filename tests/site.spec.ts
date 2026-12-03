@@ -78,3 +78,45 @@ test("contact writes feedback and mobile menu opens", async ({
     await expect(page.locator("h1")).toContainText("güçlüyüz");
   }
 });
+
+test("floating chat stays fixed and preserves conversation", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  const launcher = page.getByRole("button", {
+    name: "Sohbeti aç",
+    exact: true,
+  });
+  const before = await launcher.boundingBox();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const after = await launcher.boundingBox();
+  expect(Math.abs(after!.y - before!.y)).toBeLessThan(2);
+  await launcher.click();
+  const panel = page.getByRole("dialog", { name: "Birlikte bilgi asistanı" });
+  await expect(panel).toBeVisible();
+  await panel
+    .getByLabel("Sorunu yaz", { exact: true })
+    .fill("Sigarayı bırakmak istiyorum");
+  await panel.getByRole("button", { name: "Soruyu gönder" }).click();
+  await expect(panel.locator(".message.assistant").last()).toContainText("171");
+  await page.screenshot({
+    path: `test-results/widget-${info.project.name}.png`,
+  });
+  await panel.getByRole("button", { name: "Sohbet panelini kapat" }).click();
+  await expect(panel).toBeHidden();
+  await expect(launcher).toBeFocused();
+  await launcher.click();
+  await expect(panel.locator(".message.assistant").last()).toContainText("171");
+  await panel.getByLabel("Sorunu yaz", { exact: true }).press("Escape");
+  await expect(panel).toBeHidden();
+  await page
+    .locator("footer")
+    .getByRole("link", { name: "Hakkında", exact: true })
+    .click();
+  await launcher.click();
+  await expect(panel.locator(".message.assistant").last()).toContainText("171");
+  const box = await panel.boundingBox();
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+});

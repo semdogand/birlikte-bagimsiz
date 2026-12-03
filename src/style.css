@@ -1567,3 +1567,130 @@ input[type="checkbox"] {
     max-width: 440px;
   }
 }
+.floating-chat {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+.chat-launcher {
+  width: 58px;
+  height: 58px;
+  border: 1px solid #d3ebad;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--lime);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 24px #143f3833;
+}
+.chat-launcher:hover {
+  background: #2b5c4d;
+  transform: translateY(-2px);
+}
+.floating-panel {
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 116px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 12px 50px #143f3833;
+}
+.floating-panel[hidden] {
+  display: none;
+}
+.chat-compact {
+  display: flex;
+  flex-direction: column;
+}
+.chat-compact > .note {
+  order: 1;
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 10px;
+  line-height: 1.6;
+  border-left: 0;
+  border-top: 1px solid var(--line);
+}
+.chat-compact .chat-window {
+  border: 0;
+  border-radius: 0;
+}
+.chat-compact .chat-heading {
+  padding: 16px;
+  gap: 9px;
+}
+.chat-compact .chat-heading strong {
+  font-size: 13px;
+}
+.chat-close {
+  margin-left: auto;
+  border: 0;
+  border-radius: 5px;
+  color: var(--green);
+  background: transparent;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+}
+.chat-close:hover {
+  background: #edf1e6;
+}
+.chat-compact .messages {
+  height: clamp(120px, 30dvh, 290px);
+  padding: 14px;
+}
+.chat-compact .message {
+  padding: 12px 14px;
+  max-width: 96%;
+}
+.chat-compact .message p {
+  font-size: 13px;
+}
+.chat-compact .suggestions {
+  padding: 8px 14px;
+  gap: 6px;
+}
+.chat-compact .suggestions button {
+  font-size: 10px;
+  padding: 8px 10px;
+}
+.chat-compact .chat-form {
+  padding: 10px 14px 14px;
+  gap: 8px;
+}
+.chat-compact .chat-form input {
+  min-width: 0;
+  font-size: 13px;
+  padding: 10px;
+}
+.chat-compact > .error {
+  order: 2;
+  margin: 0;
+  border-radius: 0;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .floating-chat {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  .chat-launcher {
+    width: 54px;
+    height: 54px;
+  }
+  .floating-panel {
+    max-height: calc(100dvh - 96px);
+  }
+  footer {
+    padding-bottom: 88px;
+  }
+}
